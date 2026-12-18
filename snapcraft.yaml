@@ -1,7 +1,7 @@
 name: pq-doctor
 base: core24
 version: '0.20.1'
-summary: Post-quantum readiness audit for hosts, endpoints, containers, Kubernetes and clouds
+summary: Post-quantum readiness audit for hosts, services and clouds
 description: |
   pq-doctor checks whether each layer of a machine or service negotiates
   hybrid ML-KEM key exchange (X25519MLKEM768 in TLS,
