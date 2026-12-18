@@ -1,0 +1,58 @@
+name: pq-doctor
+base: core24
+version: '0.20.1'
+summary: Post-quantum readiness audit for hosts, endpoints, containers, Kubernetes and clouds
+description: |
+  pq-doctor checks whether each layer of a machine or service negotiates
+  hybrid ML-KEM key exchange (X25519MLKEM768 in TLS,
+  mlkem768x25519-sha256 in SSH), the protection against
+  "harvest now, decrypt later".
+
+  It audits TLS, SSH, outbound runtimes, databases, tunnels, containers,
+  Kubernetes services and cloud accounts, prints a verdict for every layer
+  and a fix plan (pq-doctor heal). It can also emit a CycloneDX 1.6 CBOM.
+  It changes nothing itself.
+grade: stable
+confinement: classic
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  pq-doctor:
+    command: bin/pq-doctor
+
+parts:
+  pq-doctor:
+    plugin: nil
+    build-packages:
+      - curl
+      - ca-certificates
+    override-build: |
+      set -eu
+      case "${CRAFT_ARCH_BUILD_FOR}" in
+        amd64)
+          target=x86_64-unknown-linux-musl
+          sha256=ae8bdff119662cab6e3dd45799962962a448d9e67b34e6064e40ccb547c26503
+          ;;
+        arm64)
+          target=aarch64-unknown-linux-musl
+          sha256=68faa831829bea09b038a71705754b18642ea3985ff3dbbf158754b3e4972fda
+          ;;
+        *)
+          echo "unsupported architecture: ${CRAFT_ARCH_BUILD_FOR}" >&2
+          exit 1
+          ;;
+      esac
+      curl -fsSL -o pq-doctor.tar.gz \
+        "https://github.com/fakiolinho/pq-doctor/releases/download/v0.20.1/pq-doctor-${target}.tar.gz"
+      echo "${sha256}  pq-doctor.tar.gz" | sha256sum -c -
+      tar -xzf pq-doctor.tar.gz
+      install -Dm755 pq-doctor "${CRAFT_PART_INSTALL}/bin/pq-doctor"
+      install -Dm644 LICENSE "${CRAFT_PART_INSTALL}/usr/share/doc/pq-doctor/LICENSE"
+      install -Dm644 README.md "${CRAFT_PART_INSTALL}/usr/share/doc/pq-doctor/README.md"
+      install -Dm644 completions/pq-doctor.bash "${CRAFT_PART_INSTALL}/usr/share/bash-completion/completions/pq-doctor"
+      install -Dm644 completions/pq-doctor.fish "${CRAFT_PART_INSTALL}/usr/share/fish/vendor_completions.d/pq-doctor.fish"
+      install -Dm644 completions/pq-doctor.zsh "${CRAFT_PART_INSTALL}/usr/share/zsh/site-functions/_pq-doctor"
+      install -Dm644 man/pq-doctor.1 "${CRAFT_PART_INSTALL}/usr/share/man/man1/pq-doctor.1"
