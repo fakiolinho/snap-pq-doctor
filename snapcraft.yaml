@@ -1,6 +1,6 @@
 name: pq-doctor
 base: core24
-version: '0.56.0'
+version: '0.57.0'
 summary: Post-quantum readiness audit for hosts, services and clouds
 description: |
   pq-doctor checks whether each layer of a machine or service negotiates
@@ -34,11 +34,11 @@ parts:
       case "${CRAFT_ARCH_BUILD_FOR}" in
         amd64)
           target=x86_64-unknown-linux-musl
-          sha256=63164181140f9c6944c8c437a660b01d3dc31c1a10b0f840f7ca33f3ad89d6c1
+          sha256=bc7edb12ba365ebcedc03884a67f6d94c527b1a2d9c4195e3c2bc7dee10fbc9b
           ;;
         arm64)
           target=aarch64-unknown-linux-musl
-          sha256=7959377cb79282556351c0fb81ed988fc79cf7dec3ef753929909885c0655b04
+          sha256=70f223079b6fa17939df7257367f6506f7fe03b50a031dc666f5ea9673c9241c
           ;;
         *)
           echo "unsupported architecture: ${CRAFT_ARCH_BUILD_FOR}" >&2
@@ -46,7 +46,7 @@ parts:
           ;;
       esac
       curl -fsSL -o pq-doctor.tar.gz \
-        "https://github.com/fakiolinho/pq-doctor/releases/download/v0.56.0/pq-doctor-${target}.tar.gz"
+        "https://github.com/fakiolinho/pq-doctor/releases/download/v0.57.0/pq-doctor-${target}.tar.gz"
       echo "${sha256}  pq-doctor.tar.gz" | sha256sum -c -
       tar -xzf pq-doctor.tar.gz
       install -Dm755 pq-doctor "${CRAFT_PART_INSTALL}/bin/pq-doctor"
